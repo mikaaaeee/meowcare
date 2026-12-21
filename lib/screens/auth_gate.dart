@@ -5,6 +5,7 @@ import '../services/auth_service.dart';
 import 'choose_role_screen.dart';
 import 'home_placeholder.dart';
 import 'login_screen.dart';
+import 'owner/owner_shell.dart';
 
 /// Not logged in        → LoginScreen
 /// Logged in, no role   → ChooseRoleScreen
@@ -90,6 +91,11 @@ class _RoleGateState extends State<RoleGate> {
           return ChooseRoleScreen(onRoleSaved: _reloadRole);
         }
 
+        if (role == 'owner') {
+          return const OwnerShell();
+        }
+
+        // Sitter screens come later.
         return HomePlaceholder(role: role);
       },
     );
