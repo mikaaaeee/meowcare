@@ -4,8 +4,21 @@ import '../../models/cat.dart';
 import '../../services/auth_service.dart';
 import '../../services/cat_service.dart';
 
+/// What the form returns when it closes.
+/// - saved cat → `CatFormResult.saved(cat)`
+/// - deleted   → `CatFormResult.deleted()`
+/// - back button with no changes → null
+class CatFormResult {
+  const CatFormResult.saved(Cat this.cat) : deleted = false;
+  const CatFormResult.deleted()
+      : cat = null,
+        deleted = true;
+
+  final Cat? cat;
+  final bool deleted;
+}
+
 /// Add a new cat (cat == null) or edit an existing one.
-/// Pops with `true` when something was saved or deleted.
 class CatFormScreen extends StatefulWidget {
   const CatFormScreen({super.key, this.cat});
 
@@ -76,12 +89,10 @@ class _CatFormScreenState extends State<CatFormScreen> {
 
     setState(() => _busy = true);
     try {
-      if (_isEditing) {
-        await CatService.updateCat(widget.cat!.id, input);
-      } else {
-        await CatService.addCat(input);
-      }
-      if (mounted) Navigator.of(context).pop(true);
+      final saved = _isEditing
+          ? await CatService.updateCat(widget.cat!.id, input)
+          : await CatService.addCat(input);
+      if (mounted) Navigator.of(context).pop(CatFormResult.saved(saved));
     } catch (error) {
       _showError(error);
       if (mounted) setState(() => _busy = false);
@@ -111,7 +122,7 @@ class _CatFormScreenState extends State<CatFormScreen> {
     setState(() => _busy = true);
     try {
       await CatService.deleteCat(widget.cat!.id);
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) Navigator.of(context).pop(const CatFormResult.deleted());
     } catch (error) {
       _showError(error);
       if (mounted) setState(() => _busy = false);

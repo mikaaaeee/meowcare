@@ -24,15 +24,25 @@ class CatService {
     return rows.map((row) => Cat.fromMap(row)).toList();
   }
 
-  static Future<void> addCat(CatInput input) async {
-    await _client.from('cats').insert({
-      ...input.toMap(),
-      'owner_id': _userId,
-    });
+  /// Saves a new cat and returns it (with its new id).
+  static Future<Cat> addCat(CatInput input) async {
+    final row = await _client
+        .from('cats')
+        .insert({...input.toMap(), 'owner_id': _userId})
+        .select()
+        .single();
+    return Cat.fromMap(row);
   }
 
-  static Future<void> updateCat(String catId, CatInput input) async {
-    await _client.from('cats').update(input.toMap()).eq('id', catId);
+  /// Updates a cat and returns the saved version.
+  static Future<Cat> updateCat(String catId, CatInput input) async {
+    final row = await _client
+        .from('cats')
+        .update(input.toMap())
+        .eq('id', catId)
+        .select()
+        .single();
+    return Cat.fromMap(row);
   }
 
   static Future<void> deleteCat(String catId) async {

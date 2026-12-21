@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/cat.dart';
 import '../../services/auth_service.dart';
 import '../../services/cat_service.dart';
+import 'cat_detail_screen.dart';
 import 'cat_form_screen.dart';
 
 class MyCatsScreen extends StatefulWidget {
@@ -21,11 +22,25 @@ class _MyCatsScreenState extends State<MyCatsScreen> {
     await future;
   }
 
-  /// Opens the form. If it returns true, something changed, so reload.
-  Future<void> _openForm([Cat? cat]) async {
-    final changed = await Navigator.of(context)
-        .push<bool>(MaterialPageRoute(builder: (_) => CatFormScreen(cat: cat)));
-    if (changed == true) _reload();
+  /// Add a new cat. After saving, show its profile page straight away.
+  Future<void> _addCat() async {
+    final result = await Navigator.of(context).push<CatFormResult>(
+      MaterialPageRoute(builder: (_) => const CatFormScreen()),
+    );
+    final newCat = result?.cat;
+    if (!mounted || newCat == null) return;
+
+    _reload();
+    await _openProfile(newCat);
+  }
+
+  /// Show one cat's profile. Reload the list when we come back,
+  /// in case it was edited or deleted.
+  Future<void> _openProfile(Cat cat) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => CatDetailScreen(cat: cat)),
+    );
+    if (mounted) _reload();
   }
 
   @override
@@ -37,7 +52,7 @@ class _MyCatsScreenState extends State<MyCatsScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: FilledButton.icon(
-              onPressed: () => _openForm(),
+              onPressed: _addCat,
               icon: const Icon(Icons.add),
               label: const Text('Add cat'),
             ),
@@ -67,7 +82,7 @@ class _MyCatsScreenState extends State<MyCatsScreen> {
               message:
                   'Add your first cat so sitters know how to care for them.',
               buttonLabel: 'Add cat',
-              onPressed: () => _openForm(),
+              onPressed: _addCat,
             );
           }
 
@@ -77,8 +92,10 @@ class _MyCatsScreenState extends State<MyCatsScreen> {
               padding: const EdgeInsets.all(16),
               itemCount: cats.length,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, i) =>
-                  _CatCard(cat: cats[i], onTap: () => _openForm(cats[i])),
+              itemBuilder: (context, i) => _CatCard(
+                cat: cats[i],
+                onTap: () => _openProfile(cats[i]),
+              ),
             ),
           );
         },
