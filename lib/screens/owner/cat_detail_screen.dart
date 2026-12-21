@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/cat.dart';
+import '../../widgets/cat_avatar.dart';
 import 'cat_form_screen.dart';
 
 /// Read-only profile of one cat, with an Edit button.
@@ -59,11 +60,7 @@ class _CatDetailScreenState extends State<CatDetailScreen> {
         children: [
           // Header: photo placeholder, name, breed · age
           Center(
-            child: CircleAvatar(
-              radius: 52,
-              backgroundColor: colors.primaryContainer,
-              child: Icon(Icons.pets, size: 44, color: colors.primary),
-            ),
+            child: CatAvatar(photoUrl: cat.photoUrl, radius: 56),
           ),
           const SizedBox(height: 14),
           Text(

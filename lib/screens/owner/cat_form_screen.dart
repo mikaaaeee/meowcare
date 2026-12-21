@@ -1,8 +1,13 @@
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/cat.dart';
 import '../../services/auth_service.dart';
+import '../../services/cat_photo_service.dart';
 import '../../services/cat_service.dart';
+import '../../widgets/cat_avatar.dart';
 
 /// What the form returns when it closes.
 /// - saved cat → `CatFormResult.saved(cat)`
@@ -40,7 +45,105 @@ class _CatFormScreenState extends State<CatFormScreen> {
   late DateTime? _birthDate = widget.cat?.birthDate;
   bool _busy = false;
 
+  // Photo state
+  Uint8List? _newPhotoBytes; // photo picked but not uploaded yet
+  String _newPhotoType = 'image/jpeg';
+  bool _removePhoto = false; // user tapped "Remove photo"
+
   bool get _isEditing => widget.cat != null;
+
+  bool get _hasPhotoToShow =>
+      _newPhotoBytes != null || (!_removePhoto && widget.cat?.photoUrl != null);
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    try {
+      final file = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1024, // keeps uploads small and fast
+        imageQuality: 80,
+      );
+      if (file == null) return; // user cancelled
+
+      final bytes = await file.readAsBytes();
+      if (bytes.length > 5 * 1024 * 1024) {
+        _showMessage('That photo is too big. Please choose one under 5 MB.');
+        return;
+      }
+
+      setState(() {
+        _newPhotoBytes = bytes;
+        _newPhotoType = file.mimeType ?? 'image/jpeg';
+        _removePhoto = false;
+      });
+    } catch (_) {
+      _showMessage('Could not open photos. Please try again.');
+    }
+  }
+
+  void _showPhotoOptions() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from gallery'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _pickPhoto(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Take a photo'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _pickPhoto(ImageSource.camera);
+              },
+            ),
+            if (_hasPhotoToShow)
+              ListTile(
+                leading: const Icon(Icons.delete_outline),
+                title: const Text('Remove photo'),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  setState(() {
+                    _newPhotoBytes = null;
+                    _removePhoto = true;
+                  });
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showMessage(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  /// Uploads or removes the photo after the cat itself is saved.
+  /// Returns the cat with its latest photo_url.
+  Future<Cat> _savePhoto(Cat saved) async {
+    final bytes = _newPhotoBytes;
+    if (bytes != null) {
+      final url = await CatPhotoService.upload(
+        catId: saved.id,
+        bytes: bytes,
+        contentType: _newPhotoType,
+      );
+      return CatService.setPhotoUrl(saved.id, url);
+    }
+    if (_removePhoto && widget.cat?.photoUrl != null) {
+      await CatPhotoService.delete(saved.id);
+      return CatService.setPhotoUrl(saved.id, null);
+    }
+    return saved;
+  }
 
   @override
   void dispose() {
@@ -89,9 +192,21 @@ class _CatFormScreenState extends State<CatFormScreen> {
 
     setState(() => _busy = true);
     try {
-      final saved = _isEditing
+      var saved = _isEditing
           ? await CatService.updateCat(widget.cat!.id, input)
           : await CatService.addCat(input);
+
+      // The cat's details are saved. Now handle the photo separately, so a
+      // photo problem never loses the details the user typed.
+      try {
+        saved = await _savePhoto(saved);
+      } catch (_) {
+        _showMessage(
+          'Cat saved, but the photo could not be uploaded. '
+          'Try again from Edit.',
+        );
+      }
+
       if (mounted) Navigator.of(context).pop(CatFormResult.saved(saved));
     } catch (error) {
       _showError(error);
@@ -121,7 +236,10 @@ class _CatFormScreenState extends State<CatFormScreen> {
 
     setState(() => _busy = true);
     try {
-      await CatService.deleteCat(widget.cat!.id);
+      await CatService.deleteCat(
+        widget.cat!.id,
+        hasPhoto: widget.cat!.photoUrl != null,
+      );
       if (mounted) Navigator.of(context).pop(const CatFormResult.deleted());
     } catch (error) {
       _showError(error);
@@ -172,15 +290,34 @@ class _CatFormScreenState extends State<CatFormScreen> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              // Photo upload comes in Part B. Placeholder for now.
+              // Photo: tap to choose, replace or remove
               Center(
-                child: CircleAvatar(
-                  radius: 44,
-                  backgroundColor: colors.primaryContainer,
-                  child: Icon(Icons.pets, size: 36, color: colors.primary),
+                child: Stack(
+                  children: [
+                    CatAvatar(
+                      radius: 48,
+                      photoBytes: _newPhotoBytes,
+                      photoUrl: _removePhoto ? null : widget.cat?.photoUrl,
+                    ),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: IconButton.filled(
+                        tooltip: 'Change photo',
+                        onPressed: _busy ? null : _showPhotoOptions,
+                        icon: const Icon(Icons.photo_camera, size: 20),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 20),
+              Center(
+                child: TextButton(
+                  onPressed: _busy ? null : _showPhotoOptions,
+                  child: Text(_hasPhotoToShow ? 'Change photo' : 'Add photo'),
+                ),
+              ),
+              const SizedBox(height: 12),
               _field(
                 _name,
                 'Name *',

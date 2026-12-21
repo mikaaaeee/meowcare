@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/cat.dart';
 import '../../services/auth_service.dart';
 import '../../services/cat_service.dart';
+import '../../widgets/cat_avatar.dart';
 import 'cat_detail_screen.dart';
 import 'cat_form_screen.dart';
 
@@ -127,11 +128,7 @@ class _CatCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 32,
-                backgroundColor: colors.primaryContainer,
-                child: Icon(Icons.pets, color: colors.primary),
-              ),
+              CatAvatar(photoUrl: cat.photoUrl, radius: 32),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

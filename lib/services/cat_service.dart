@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/cat.dart';
+import 'cat_photo_service.dart';
 
 /// Reads and writes the logged-in owner's cats.
 /// Row Level Security in Supabase makes sure owners only touch their own cats.
@@ -45,7 +46,25 @@ class CatService {
     return Cat.fromMap(row);
   }
 
-  static Future<void> deleteCat(String catId) async {
+  /// Saves (or clears, with null) the photo link for a cat.
+  static Future<Cat> setPhotoUrl(String catId, String? photoUrl) async {
+    final row = await _client
+        .from('cats')
+        .update({'photo_url': photoUrl})
+        .eq('id', catId)
+        .select()
+        .single();
+    return Cat.fromMap(row);
+  }
+
+  static Future<void> deleteCat(String catId, {bool hasPhoto = false}) async {
     await _client.from('cats').delete().eq('id', catId);
+
+    // Clean up the photo file too. If this fails, the cat is still deleted.
+    if (hasPhoto) {
+      try {
+        await CatPhotoService.delete(catId);
+      } catch (_) {}
+    }
   }
 }
