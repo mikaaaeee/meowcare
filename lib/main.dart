@@ -1,15 +1,36 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'config/secrets.dart';
+import 'screens/auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   await Supabase.initialize(
-    url: 'https://vgcytitjtakxznbnmfag.supabase.co',
-    publishableKey: 'sb_publishable_MBN4Qgxz474FIBWCizrwEg_8jQwj6ON',
+    url: supabaseUrl,
+    publishableKey: supabasePublishableKey,
   );
-  runApp(
-    const MaterialApp(
-      home: Scaffold(body: Center(child: Text('MeowCare connected 🐾'))),
-    ),
-  );
+
+  runApp(const MeowCareApp());
+}
+
+class MeowCareApp extends StatelessWidget {
+  const MeowCareApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'MeowCare',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFC2410C)),
+        inputDecorationTheme: const InputDecorationTheme(
+          border: OutlineInputBorder(),
+        ),
+      ),
+      // AuthGate decides which screen to show: login, choose role, or home.
+      home: const AuthGate(),
+    );
+  }
 }
