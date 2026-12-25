@@ -13,8 +13,6 @@ MeowCare is a mobile app that connects cat owners ("pawrents") with trusted, app
 </p>
 -->
 
-> **Live demo:** _add your link here_ · **Demo login:** _add a demo account here_
-
 ---
 
 ## The problem
