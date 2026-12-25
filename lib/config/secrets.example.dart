@@ -5,7 +5,5 @@
 //
 // Use the PUBLISHABLE key (sb_publishable_...). Never put the secret key in the app.
 
-const supabaseUrl = 'https://vgcytitjtakxznbnmfag.supabase.co/rest/v1/';
-
-//API Keys
-const supabasePublishableKey = 'sb_publishable_MBN4Qgxz474FIBWCizrwEg_8jQwj6ON';
+const supabaseUrl = 'https://YOUR-PROJECT-ID.supabase.co';
+const supabasePublishableKey = 'sb_publishable_YOUR_KEY';

@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Uploads and removes cat photos in the `cat-photos` storage bucket.
-/// Each photo is saved at:  &lt;user id&gt;/&lt;cat id&gt;
+/// Each photo is saved at: user id/cat id
 class CatPhotoService {
   CatPhotoService._();
 

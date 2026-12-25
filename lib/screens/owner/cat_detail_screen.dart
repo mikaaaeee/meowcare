@@ -7,9 +7,12 @@ import 'cat_form_screen.dart';
 /// Read-only profile of one cat, with an Edit button.
 /// Later, sitters will see a version of this page for cats in their bookings.
 class CatDetailScreen extends StatefulWidget {
-  const CatDetailScreen({super.key, required this.cat});
+  const CatDetailScreen({super.key, required this.cat, this.canEdit = true});
 
   final Cat cat;
+
+  /// false = sitter is viewing: no Edit button
+  final bool canEdit;
 
   @override
   State<CatDetailScreen> createState() => _CatDetailScreenState();
@@ -48,11 +51,12 @@ class _CatDetailScreenState extends State<CatDetailScreen> {
       appBar: AppBar(
         title: Text(cat.name),
         actions: [
-          TextButton.icon(
-            onPressed: _edit,
-            icon: const Icon(Icons.edit_outlined),
-            label: const Text('Edit'),
-          ),
+          if (widget.canEdit)
+            TextButton.icon(
+              onPressed: _edit,
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('Edit'),
+            ),
         ],
       ),
       body: ListView(

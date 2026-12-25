@@ -3,9 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/auth_service.dart';
 import 'choose_role_screen.dart';
-import 'home_placeholder.dart';
 import 'login_screen.dart';
 import 'owner/owner_shell.dart';
+import 'sitter/sitter_shell.dart';
 
 /// Not logged in        → LoginScreen
 /// Logged in, no role   → ChooseRoleScreen
@@ -94,9 +94,27 @@ class _RoleGateState extends State<RoleGate> {
         if (role == 'owner') {
           return const OwnerShell();
         }
+        if (role == 'sitter') {
+          return const SitterShell();
+        }
 
-        // Sitter screens come later.
-        return HomePlaceholder(role: role);
+        // 'admin' (or anything unexpected): admin works in the Supabase
+        // dashboard for v1, so just offer a way to log out.
+        return Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Signed in as $role. Use the Supabase dashboard for admin tasks.'),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: AuthService.signOut,
+                  child: const Text('Log out'),
+                ),
+              ],
+            ),
+          ),
+        );
       },
     );
   }

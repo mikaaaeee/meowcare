@@ -38,9 +38,9 @@ class _MyCatsScreenState extends State<MyCatsScreen> {
   /// Show one cat's profile. Reload the list when we come back,
   /// in case it was edited or deleted.
   Future<void> _openProfile(Cat cat) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => CatDetailScreen(cat: cat)),
-    );
+    await Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute(builder: (_) => CatDetailScreen(cat: cat)));
     if (mounted) _reload();
   }
 
@@ -93,10 +93,8 @@ class _MyCatsScreenState extends State<MyCatsScreen> {
               padding: const EdgeInsets.all(16),
               itemCount: cats.length,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, i) => _CatCard(
-                cat: cats[i],
-                onTap: () => _openProfile(cats[i]),
-              ),
+              itemBuilder: (context, i) =>
+                  _CatCard(cat: cats[i], onTap: () => _openProfile(cats[i])),
             ),
           );
         },

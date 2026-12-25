@@ -25,6 +25,13 @@ class CatService {
     return rows.map((row) => Cat.fromMap(row)).toList();
   }
 
+  /// One cat by id. Owners can read their own cats; sitters can read
+  /// cats that are part of their bookings (the database rules decide).
+  static Future<Cat> fetchCat(String catId) async {
+    final row = await _client.from('cats').select().eq('id', catId).single();
+    return Cat.fromMap(row);
+  }
+
   /// Saves a new cat and returns it (with its new id).
   static Future<Cat> addCat(CatInput input) async {
     final row = await _client

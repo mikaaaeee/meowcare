@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../common/coming_soon_screen.dart';
 import '../common/profile_screen.dart';
+import 'find_sitter_screen.dart';
+import 'my_bookings_screen.dart';
 import 'my_cats_screen.dart';
 
 /// The owner's main screen with the bottom navigation bar:
@@ -14,20 +15,12 @@ class OwnerShell extends StatefulWidget {
 }
 
 class _OwnerShellState extends State<OwnerShell> {
-  // Start on "My cats" for now, since it is the first tab that works.
-  int _index = 2;
+  // Start on "Find", the main thing pawrents come to do.
+  int _index = 0;
 
   static const _tabs = <Widget>[
-    ComingSoonScreen(
-      title: 'Find a sitter',
-      icon: Icons.search,
-      message: 'Sitter search is coming soon.',
-    ),
-    ComingSoonScreen(
-      title: 'My bookings',
-      icon: Icons.event_note,
-      message: 'Your bookings will show up here.',
-    ),
+    FindSitterScreen(),
+    MyBookingsScreen(),
     MyCatsScreen(),
     ProfileScreen(role: 'owner'),
   ];

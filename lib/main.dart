@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config/secrets.dart';
 import 'screens/auth_gate.dart';
+import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,12 +24,8 @@ class MeowCareApp extends StatelessWidget {
     return MaterialApp(
       title: 'MeowCare',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFC2410C)),
-        inputDecorationTheme: const InputDecorationTheme(
-          border: OutlineInputBorder(),
-        ),
-      ),
+      // Pink glass theme (see lib/theme/app_theme.dart)
+      theme: AppTheme.light,
       // AuthGate decides which screen to show: login, choose role, or home.
       home: const AuthGate(),
     );

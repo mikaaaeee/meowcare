@@ -39,6 +39,32 @@ class AuthService {
     await _client.auth.signOut();
   }
 
+  // ── Forgot password (3 steps) ────────────────────────────────────
+
+  /// Step 1: Supabase emails a reset code to this address.
+  /// (The "Reset password" email template must show {{ .Token }}.)
+  static Future<void> sendPasswordResetCode(String email) async {
+    await _client.auth.resetPasswordForEmail(email);
+  }
+
+  /// Step 2: check the code from the email. If it's right, the user is
+  /// logged in (only so they can set a new password in step 3).
+  static Future<void> verifyResetCode({
+    required String email,
+    required String code,
+  }) async {
+    await _client.auth.verifyOTP(
+      email: email,
+      token: code,
+      type: OtpType.recovery,
+    );
+  }
+
+  /// Step 3: save the new password for the logged-in user.
+  static Future<void> updatePassword(String newPassword) async {
+    await _client.auth.updateUser(UserAttributes(password: newPassword));
+  }
+
   /// Reads the logged-in user's role from the profiles table.
   /// Returns null if they have not picked a role yet.
   static Future<String?> fetchRole() async {
