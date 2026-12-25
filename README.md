@@ -107,5 +107,5 @@ Security is enforced **in the database**, not only in the app:
 ## Author
 
 **Amirah Zulaikha Azmi** ·
-https://www.linkedin.com/in/amirah-zulaikha-3935042b4/
+https://www.linkedin.com/in/amirah-zulaikha-3935042b4/ //
 https://portfolio-v2.amirahzulaikha.workers.dev/
